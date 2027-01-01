@@ -2,7 +2,7 @@
 
 [![New Year Duck Race 2027](img/card.jpg)](https://duckthen.github.io/nenga2027-en/)
 
-**[▶ Play in browser](https://duckthen.github.io/nenga2027-en/)** (with sound) ・ [日本語版](https://duckthen.github.io/nenga2027/)
+**[▶ Play in browser](https://duckthen.github.io/nenga2027-en/)** (with sound) ・ [日本語版](https://duckthen.github.io/nenga2027/) ・ [Trailer](https://duckthen.github.io/nenga2027-en/v/pr.mp4)
 
 A New Year's card you can cheer for.
 Pick one of five lucky ducks and watch it race through a dreamlike bathhouse, with commentary by Toile the tailor.
