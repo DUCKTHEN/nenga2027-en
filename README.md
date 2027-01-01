@@ -16,3 +16,13 @@ Before each race, Toile walks you through the paddock to see how the ducks are d
 One of three versions plays at random, and you can skip it.
 
 Each duck has three races. Pick again to see a different one.
+
+## License
+
+© 2027 CLTHEN. All Rights Reserved.
+
+You are welcome to watch it, link to it and share the link on social media.
+Please do not repost, modify, redistribute or use the films, images, audio, characters or code commercially, or use them to train AI, without permission.
+
+見ること、リンクやSNSでの紹介は歓迎です。
+映像、画像、音声、キャラクター、コードの無断転載、改変、再配布、商用利用、AIの学習への利用はご遠慮ください。
