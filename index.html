@@ -51,7 +51,7 @@
   #hint { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 12.2%; margin: 0; display: flex; align-items: center; justify-content: center; gap: .6em; text-align: center; font-weight: 700; font-size: clamp(15px, 2.6vmin + 4px, 32px); letter-spacing: .03em; color: #fff7ea; opacity: 0; transition: opacity .5s; pointer-events: none; }
   #hint.on { opacity: 1; }
   #hint.on::after { content: ''; display: block; width: .55em; height: .55em; margin-top: -.3em; border: solid #fff7ea; border-width: 0 .12em .12em 0; transform: rotate(45deg); animation: down 1.4s ease-in-out infinite; }
-  /* 1回目で選び、Press again to choose */
+  /* 1回目で選び、Press again to confirm */
   #ducks .ok { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -30%) scale(.6); opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3, 1.8, .5, 1); white-space: nowrap; font-size: clamp(14px, 2vmin + 4px, 24px); pointer-events: none; }
   #ducks button[aria-pressed=true] .ok { opacity: 1; transform: translate(-50%, -30%); pointer-events: auto; }
   #ducks .ok::before { content: ''; position: absolute; inset: -14px -22px; } /* 指で押しやすいように、札より広く受ける */
@@ -70,7 +70,7 @@
   #tools button { font-size: clamp(13px, 1.7vmin + 4px, 20px); letter-spacing: .08em; color: #fff7ea; padding: .5em 0; border-bottom: 1px solid #b01c26; }
   #first2 { font-size: clamp(13px, 1.7vmin + 4px, 20px); letter-spacing: .08em; color: #fff7ea; padding: .5em 0; border-bottom: 1px solid #b01c26; }
   #start.go { pointer-events: none; } #start.go .top, #start.go .low { opacity: 0; transition: opacity .3s; }
-  #start:disabled { cursor: progress; } #start:disabled .fuda { background: #000; color: #fff7ea; box-shadow: inset 0 0 0 3px #000, inset 0 0 0 4.5px #b01c26; font-variant-numeric: tabular-nums; }
+  #start.wait { cursor: progress; } #start.wait .fuda { background: #000; color: #fff7ea; box-shadow: inset 0 0 0 3px #000, inset 0 0 0 4.5px #b01c26; font-variant-numeric: tabular-nums; }
   /* 読みこみ中は、選んだアヒルが線の上を進む */
   .bar { position: absolute; z-index: 2; left: 8%; right: 8%; top: 12.2%; height: 3px; margin-top: -3px; background: #fff7ea40; opacity: 0; visibility: hidden; transition: opacity .3s; pointer-events: none; }
   .bar.on { opacity: 1; visibility: visible; }
@@ -117,20 +117,20 @@
   <a id="home" class="home on" href="https://duckthen.github.io/tools.html" target="_blank" rel="noopener"><span>CLTHEN PORTFOLIO</span></a>
   <a id="lang" class="lang" href="https://duckthen.github.io/nenga2027/" lang="ja"><span>日本語</span></a>
   <p id="dev" class="dev on">A duck race game is also in the works</p>
-  <button id="start" disabled><span id="first1" class="bar on" aria-hidden="true"><i></i><img alt=""></span><span class="top"><span class="title">New Year Duck Race 2027</span></span><span class="low"><span class="fuda" id="go">Loading</span><span class="note">Sound on</span></span></button>
+  <button id="start"><span id="first1" class="bar on" aria-hidden="true"><i></i><img alt=""></span><span class="top"><span class="title">New Year Duck Race 2027</span></span><span class="low"><span class="fuda" id="go">Start</span><span class="note">Sound on</span></span></button>
 </main>
 <script>document.write(`<script src="list.js?${Date.now()}"><\/script>`); /* いつも新しい一覧を読む */</script>
 <script>
-  let chosen = false, lifting = false; const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), tools = $('tools'), home = $('home'), dev = $('dev'), lang = $('lang'), names = ['Mochi', 'Hitsuji', 'Fuji', 'Nasu', 'Taka'];
+  let chosen = false, lifting = false, pressed = false, loaded = 0; const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), tools = $('tools'), home = $('home'), dev = $('dev'), lang = $('lang'), names = ['Mochi', 'Hitsuji', 'Fuji', 'Nasu', 'Taka'];
   names.forEach((n, i) => {
     if (!window.RACES[i + 1].length) return; // 映像がまだない子は、名札を出さない
     const b = document.createElement('button'); b.style.setProperty('--x', window.PLACES[i] + '%'); b.style.setProperty('--d', i * -.43 + 's'); b.setAttribute('aria-label', n);
     b.innerHTML = `<img class="face" src="img/duck${i + 1}.jpg" alt=""><img class="name" src="img/name${i + 1}.png" alt=""><span class="fuda ok" aria-hidden="true">Go!</span>`;
     b.setAttribute('aria-pressed', 'false'); b.onclick = () => { if (b.getAttribute('aria-pressed') !== 'true') { mark(b); return; } if (performance.now() - markedAt > 400) run(i + 1); }; ducks.append(b);
   });
-  // 1回目は選ぶだけ。同じアヒルをPress again to choose(続けて2回当たっただけでは決めない)
+  // 1回目は選ぶだけ。同じアヒルをPress again to confirm(続けて2回当たっただけでは決めない)
   let markedAt = 0;
-  function mark(b) { ducks.classList.toggle('picked', !!b); for (const x of ducks.children) x.setAttribute('aria-pressed', String(x === b)); markedAt = performance.now(); if (b) say('Press again to choose'); }
+  function mark(b) { ducks.classList.toggle('picked', !!b); for (const x of ducks.children) x.setAttribute('aria-pressed', String(x === b)); markedAt = performance.now(); if (b) say('Press again to confirm'); }
   // まだ見ていない映像から選ぶ。全部見たら、直前のものだけ避けて最初から
   function choose(d) {
     const all = window.RACES[d], key = 'nenga2027-en-' + d; let seen = []; try { seen = JSON.parse(localStorage.getItem(key)) || []; } catch (e) {}
@@ -172,11 +172,14 @@
   function hush(v) { v.classList.add('bye'); const t0 = performance.now(), mine = v.src; (function f() { if (v.src !== mine || !v.classList.contains('bye')) { v.volume = 1; return; } const k = (performance.now() - t0) / 220; if (k >= 1) { v.pause(); v.classList.remove('bye'); v.volume = 1; } else { v.volume = 1 - k; setTimeout(f, 16); } })(); }
   function rise(v) { v.classList.remove('bye'); const t0 = performance.now(); v.volume = 0; (function f() { if (v.classList.contains('bye')) return; const k = Math.min(1, (performance.now() - t0) / 500); v.volume = k; if (k < 1) setTimeout(f, 16); })(); }
   const bar0 = $('first1'), anyDuck = () => `img/duck${1 + Math.floor(Math.random() * 5)}.jpg`; bar0.querySelector('img').src = anyDuck();
-  const ready = fetchFilm(FILM, p => { $('go').textContent = `Loading ${p}%`; bar0.style.setProperty('--p', p + '%'); });
-  Promise.all([ready, music]).then(([u]) => { opening.src = u; opening.load(); $('go').textContent = 'Start'; $('start').disabled = false; bar0.classList.remove('on'); });
+  const ready = fetchFilm(FILM, p => { loaded = p; tellStart(); bar0.style.setProperty('--p', p + '%'); });
+  function tellStart() { const p = loaded; if (pressed && !begun) $('go').textContent = `Loading ${p}%`; }
+  // 「Start」は読みこみ中でも押せる。押してあれば、読みこみが終わりしだい始まる
+  let filmUrl = '', begun = false;
+  Promise.all([ready, music]).then(([u]) => { filmUrl = u; opening.src = u; opening.load(); bar0.classList.remove('on'); if (pressed) begin(); });
   // パドック紹介。あいさつと、選ぶ画面の間に、3種類から1つを流す(どれになるかは、毎回くじ引き)
   const PADDOCK = ['paddock1', 'paddock2', 'paddock3'], CUT = 16.375, skip = $('skip'); let padSoon = null, padTell = 0, padWait = false, padOn = false;
-  function draw() { const v = PADDOCK[Math.floor(Math.random() * PADDOCK.length)]; talkOf = v; padTell = 0; race.classList.remove('bye'); race.volume = 1; padSoon = fetchFilm('v/' + v + '.mp4', p => { padTell = p; if (padWait) { say(`Loading the paddock ${p}%`); load.style.setProperty('--p', p + '%'); } }); real = false; race.onplaying = null; race.src = 'v/quiet.mp4'; race.play().catch(() => {}); } // 先に読みこんでおく
+  function draw() { const v = PADDOCK[Math.floor(Math.random() * PADDOCK.length)]; talkOf = v; padTell = 0; race.classList.remove('bye'); race.volume = 1; padSoon = fetchFilm('v/' + v + '.mp4', p => { padTell = p; if (padWait) { say(`Loading the paddock ${p}%`); load.style.setProperty('--p', p + '%'); } }); real = false; race.onplaying = null; race.src = 'v/quiet.mp4'; } // 先に読みこんでおく
   async function paddock() {
     const soon = padSoon; padSoon = null; opening.pause(); padOn = padWait = true; skip.hidden = false; tools.classList.add('on', 'show'); const me = ++turn;
     let done = false; setTimeout(() => { if (!done && me === turn) { hint.classList.add('wait'); say(`Loading the paddock ${padTell}%`); load.querySelector('img').src = anyDuck(); load.style.setProperty('--p', padTell + '%'); load.classList.add('on'); } }, 300);
@@ -191,7 +194,7 @@
   async function run(d) {
     if (!ducks.classList.contains('on')) return; ducks.classList.remove('on'); chosen = true; hold.classList.remove('on'); tools.classList.remove('on', 'show'); if (opening.paused) opening.play();
     const me = ++turn, name = names[d - 1], tell = p => { say(`Loading ${name}'s race ${p}%`); load.style.setProperty('--p', p + '%'); };
-    real = false; race.src = 'v/quiet.mp4'; race.play().catch(() => {}); // スマホで、あとから音つきで始められるように
+    real = false; race.src = 'v/quiet.mp4';
     load.querySelector('img').src = `img/duck${d}.jpg`; tell(0); load.classList.add('on'); hint.classList.add('wait');
     const u = await fetchFilm('v/' + choose(d) + '.mp4', tell); if (me !== turn) { if (u.startsWith('blob:')) URL.revokeObjectURL(u); return; }
     if (kept) URL.revokeObjectURL(kept); kept = u.startsWith('blob:') ? u : ''; real = true; race.src = u; rise(race);
@@ -201,7 +204,10 @@
   function clear() { turn++; real = false; padEnd(); padSoon = null; if (!race.paused) hush(race); race.classList.remove('on'); $('end').classList.remove('on'); home.classList.remove('on'); dev.classList.remove('on'); lang.classList.add('off'); load.classList.remove('on'); hold.classList.remove('on'); $('back').hidden = true; chosen = false; opening.classList.add('on'); tools.classList.add('on'); }
   function restart() { clear(); ducks.classList.remove('on'); say(''); tools.classList.remove('show'); opening.currentTime = 0; opening.play(); setTimeout(draw, 260); }
   $('first').onclick = $('first2').onclick = restart;
-  $('start').onclick = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (sound.ctx) sound.ctx.resume(); $('start').classList.add('go'); home.classList.remove('on'); dev.classList.remove('on'); lang.classList.add('off'); let n = 0; lifting = true; const lift = setInterval(() => { if (opening.currentTime < 1 && n++ < 130) return; clearInterval(lift); lifting = false; $('start').classList.add('gone'); setTimeout(() => $('start').hidden = true, 700); }, 30); opening.classList.add('on'); tools.classList.add('on'); opening.play(); stage.classList.add('film'); draw(); };
+  // スマホで、あとから音つきで始められるように、押したときに両方の映像を一度だけ動かす。同時に鳴らすと片方が止められるので、すぐ止める
+  function unlock(v) { v.play().catch(() => {}); v.pause(); }
+  $('start').onclick = () => { if (pressed) return; pressed = true; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (sound.ctx) sound.ctx.resume(); race.src = 'v/quiet.mp4'; unlock(race); if (filmUrl) return begin(); opening.src = 'v/quiet.mp4'; unlock(opening); $('start').classList.add('wait'); tellStart(); };
+  function begin() { begun = true; $('start').classList.add('go'); home.classList.remove('on'); dev.classList.remove('on'); lang.classList.add('off'); let n = 0; lifting = true; const lift = setInterval(() => { if (opening.currentTime < 1 && n++ < 200) { if (opening.paused && n % 10 === 0) opening.play().catch(() => {}); return; } clearInterval(lift); lifting = false; $('start').classList.add('gone'); setTimeout(() => $('start').hidden = true, 700); }, 30); opening.classList.add('on'); tools.classList.add('on'); stage.classList.add('film'); draw(); opening.play().catch(() => {}); }
   opening.ontimeupdate = () => { if (opening.currentTime > 17.2 && !opening.paused && !chosen) pick(); };
   opening.onended = () => { opening.currentTime = LOOP; opening.play(); };
   // 映像を押すと止まり、もう一度押すと続きから
