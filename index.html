@@ -52,7 +52,8 @@
   #hint.on::after { content: ''; display: block; width: .55em; height: .55em; margin-top: -.3em; border: solid #fff7ea; border-width: 0 .12em .12em 0; transform: rotate(45deg); animation: down 1.4s ease-in-out infinite; }
   /* 1回目で選び、Press again to choose */
   #ducks .ok { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -30%) scale(.6); opacity: 0; transition: opacity .2s, transform .25s cubic-bezier(.3, 1.8, .5, 1); white-space: nowrap; font-size: clamp(14px, 2vmin + 4px, 24px); pointer-events: none; }
-  #ducks button[aria-pressed=true] .ok { opacity: 1; transform: translate(-50%, -30%); }
+  #ducks button[aria-pressed=true] .ok { opacity: 1; transform: translate(-50%, -30%); pointer-events: auto; }
+  #ducks .ok::before { content: ''; position: absolute; inset: -14px -22px; } /* 指で押しやすいように、札より広く受ける */
   #ducks button[aria-pressed=true] { z-index: 1; }
   #ducks button[aria-pressed=true] .name { transform: translateY(-14%) scale(1.22); }
   #ducks.picked button[aria-pressed=false] .name, #ducks.picked button[aria-pressed=false] .face { opacity: .45; }
@@ -202,7 +203,8 @@
   opening.onended = () => { opening.currentTime = LOOP; opening.play(); };
   // 映像を押すと止まり、もう一度押すと続きから
   const stage = $('stage'), hold = $('hold');
-  function toggle() { if (padWait) return; const v = race.classList.contains('on') ? race : opening; if (!v.classList.contains('on') || v.ended || chosen && v === opening) return; if (v.paused) v.play(); else v.pause(); hold.classList.toggle('on', v.paused); tools.classList.toggle('show', v.paused || ducks.classList.contains('on')); }
+  function toggle() { if (padWait) return; if (ducks.classList.contains('on')) { if (opening.paused) opening.play(); return; } // 選ぶ画面では止めない。真ん中の再生マークが、アヒルに重なるため
+    const v = race.classList.contains('on') ? race : opening; if (!v.classList.contains('on') || v.ended || chosen && v === opening) return; if (v.paused) v.play(); else v.pause(); hold.classList.toggle('on', v.paused); tools.classList.toggle('show', v.paused || ducks.classList.contains('on')); }
   stage.addEventListener('click', e => { if (!e.target.closest('button')) toggle(); });
   document.addEventListener('keydown', e => { if (e.code === 'Space' && !(document.activeElement && document.activeElement.closest('button:not([hidden]):not(#start)'))) { e.preventDefault(); toggle(); } });
   race.onended = () => { if (padOn && !padWait) return leave(); if (!real) return; tools.classList.remove('on', 'show'); $('end').classList.add('on'); home.classList.add('on'); dev.classList.add('on'); lang.classList.remove('off'); };
