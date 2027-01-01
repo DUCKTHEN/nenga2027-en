@@ -13,6 +13,7 @@
 <meta property="og:image" content="https://duckthen.github.io/nenga2027/img/card.jpg?6">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
+<link rel="preload" as="image" href="img/cover.jpg?6">
 <link rel="icon" href="img/icon.png">
 <style>
   * { box-sizing: border-box; }
@@ -23,7 +24,7 @@
   video.on { opacity: 1; }
   button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
   button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  #start { position: absolute; inset: 0; background: #000 url(img/cover.jpg?6) center / cover; transition: opacity .6s; z-index: 3; }
+  #start { position: absolute; inset: 0; background: url(img/cover.jpg?6) center / cover, url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD//gAQTGF2YzYyLjI4LjEwMQD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAWACgDASIAAhEBAxEB/8QAGQABAAMBAQAAAAAAAAAAAAAAAAMEBQYC/8QALBAAAQMDAQUHBQAAAAAAAAAAAQIDEQAEEiEFBhMx0SJBQmFxkbEVFlGhwf/EABgBAAMBAQAAAAAAAAAAAAAAAAECAwQA/8QAHxEAAgEEAgMAAAAAAAAAAAAAAAECAxESITFRE0GB/9oADAMBAAIRAxEAPwDDtd2g81xSowNcQsZEelRq2Iyp8hpLpRlpKtSParFvZuqhWCgPyE1rt7PvuAIKeAtOXaGsVepjFeh6cb7a0Yn0azzIUgpEEgF8T8VGnd9K2+ICsJAJVJ108vOuktrG6fazaaxQB2clpTrPp816Ztrpx1bBSAvEqEkHupYuC5DKLfw49Wykgcl+9K1rxi/t1FD6FpMTpEfqlaMI9EroymN4blggpbbJHImetXhvptACAyxER4utKVjcnLkK1pEn3xfAQm2txpHNR/tRjfS/DmfAYmI8XWlKB1yhcbwXdwSXEoJPeZ60pSn8kuxcEf/Z) center / cover #000; transition: opacity .6s; z-index: 3; }
   /* 文字とボタンは、映像の上下の黒い帯に置く。ボタンは、おみくじの札の形 */
   .top { position: absolute; left: 0; right: 0; top: 0; height: 12.2%; display: flex; align-items: center; justify-content: center; }
   .low { position: absolute; left: 0; right: 0; bottom: 0; height: 12.2%; display: flex; align-items: center; justify-content: center; gap: 1.4em; }
@@ -68,12 +69,13 @@
   #stage.film:hover #tools.on, #tools.show, #tools.on:focus-within { opacity: 1; pointer-events: auto; }
   #tools button { font-size: clamp(13px, 1.7vmin + 4px, 20px); letter-spacing: .08em; color: #fff7ea; padding: .5em 0; border-bottom: 1px solid #b01c26; }
   #first2 { font-size: clamp(13px, 1.7vmin + 4px, 20px); letter-spacing: .08em; color: #fff7ea; padding: .5em 0; border-bottom: 1px solid #b01c26; }
+  #start.go { pointer-events: none; } #start.go .top, #start.go .low { opacity: 0; transition: opacity .3s; }
   #start:disabled { cursor: progress; } #start:disabled .fuda { background: #000; color: #fff7ea; box-shadow: inset 0 0 0 3px #000, inset 0 0 0 4.5px #b01c26; font-variant-numeric: tabular-nums; }
   /* 読みこみ中は、選んだアヒルが線の上を進む */
-  #load { position: absolute; z-index: 2; left: 8%; right: 8%; top: 12.2%; height: 3px; margin-top: -3px; background: #fff7ea40; opacity: 0; visibility: hidden; transition: opacity .3s; pointer-events: none; }
-  #load.on { opacity: 1; visibility: visible; }
-  #load i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: #c8202c; transition: width .25s linear; }
-  #load img { position: absolute; left: var(--p, 0%); top: 50%; width: clamp(38px, 5.4vmin, 64px); aspect-ratio: 1; border-radius: 50%; border: 2px solid #fff7ea; transform: translate(-50%, -28%); transition: left .25s linear; }
+  .bar { position: absolute; z-index: 2; left: 8%; right: 8%; top: 12.2%; height: 3px; margin-top: -3px; background: #fff7ea40; opacity: 0; visibility: hidden; transition: opacity .3s; pointer-events: none; }
+  .bar.on { opacity: 1; visibility: visible; }
+  .bar i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: #c8202c; transition: width .25s linear; }
+  .bar img { position: absolute; left: var(--p, 0%); top: 50%; width: clamp(38px, 5.4vmin, 64px); aspect-ratio: 1; border-radius: 50%; border: 2px solid #fff7ea; transform: translate(-50%, -28%); transition: left .25s linear; }
   #stage.film { cursor: pointer; }
   #hold { position: absolute; z-index: 1; left: 50%; top: 50%; width: 6%; min-width: 52px; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #c8202c; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #hold::after { content: ''; position: absolute; left: 39%; top: 29%; border-style: solid; border-color: transparent transparent transparent #fff7ea; border-width: 0; width: 32%; height: 42%; background: #fff7ea; clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -97,7 +99,7 @@
     .lang { left: 0; right: 0; top: calc(100% + 64vw); height: auto; justify-content: center; font-size: 4vw; }
     #tools { top: calc(100% + 18px); right: 0; left: 0; height: auto; justify-content: center; } #tools button, #first2 { font-size: 4vw; }
     #ducks.on ~ #tools { top: calc(100% + 84vw); }
-    #load { margin-top: 0; }
+    .bar { margin-top: 0; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -109,17 +111,17 @@
   <div id="ducks" role="group" aria-label="Pick a duck"></div>
   <div id="hold" aria-hidden="true"></div>
   <p id="hint" role="status"></p>
-  <div id="load" aria-hidden="true"><i></i><img alt=""></div>
+  <div id="load" class="bar" aria-hidden="true"><i></i><img alt=""></div>
   <div id="tools"><button id="first">Watch from the start</button><button id="skip" hidden>Skip the paddock</button><button id="back" hidden>Pick again</button><button id="full" hidden>Full screen</button></div>
   <div id="end" class="low"><button id="again" class="fuda">Pick another duck</button><button id="first2">Watch from the start</button></div>
   <a id="home" class="home on" href="https://duckthen.github.io/tools.html" target="_blank" rel="noopener"><span>CLTHEN PORTFOLIO</span></a>
   <a id="lang" class="lang" href="https://duckthen.github.io/nenga2027/" lang="ja"><span>日本語</span></a>
   <p id="dev" class="dev on">A duck race game is also in the works</p>
-  <button id="start" disabled><span class="top"><span class="title">New Year Duck Race 2027</span></span><span class="low"><span class="fuda" id="go">Loading</span><span class="note">Sound on</span></span></button>
+  <button id="start" disabled><span id="first1" class="bar on" aria-hidden="true"><i></i><img alt=""></span><span class="top"><span class="title">New Year Duck Race 2027</span></span><span class="low"><span class="fuda" id="go">Loading</span><span class="note">Sound on</span></span></button>
 </main>
 <script>document.write(`<script src="list.js?${Date.now()}"><\/script>`); /* いつも新しい一覧を読む */</script>
 <script>
-  let chosen = false; const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), tools = $('tools'), home = $('home'), dev = $('dev'), lang = $('lang'), names = ['Mochi', 'Hitsuji', 'Fuji', 'Nasu', 'Taka'];
+  let chosen = false, lifting = false; const $ = id => document.getElementById(id), opening = $('a'), race = $('b'), ducks = $('ducks'), again = $('again'), tools = $('tools'), home = $('home'), dev = $('dev'), lang = $('lang'), names = ['Mochi', 'Hitsuji', 'Fuji', 'Nasu', 'Taka'];
   names.forEach((n, i) => {
     if (!window.RACES[i + 1].length) return; // 映像がまだない子は、名札を出さない
     const b = document.createElement('button'); b.style.setProperty('--x', window.PLACES[i] + '%'); b.style.setProperty('--d', i * -.43 + 's'); b.setAttribute('aria-label', n);
@@ -169,19 +171,20 @@
   // 映像の音も、止める前にすっと小さくする
   function hush(v) { v.classList.add('bye'); const t0 = performance.now(), mine = v.src; (function f() { if (v.src !== mine || !v.classList.contains('bye')) { v.volume = 1; return; } const k = (performance.now() - t0) / 220; if (k >= 1) { v.pause(); v.classList.remove('bye'); v.volume = 1; } else { v.volume = 1 - k; setTimeout(f, 16); } })(); }
   function rise(v) { v.classList.remove('bye'); const t0 = performance.now(); v.volume = 0; (function f() { if (v.classList.contains('bye')) return; const k = Math.min(1, (performance.now() - t0) / 500); v.volume = k; if (k < 1) setTimeout(f, 16); })(); }
-  const ready = fetchFilm(FILM, p => { $('go').textContent = `Loading ${p}%`; });
-  Promise.all([ready, music]).then(([u]) => { opening.src = u; opening.load(); $('go').textContent = 'Start'; $('start').disabled = false; });
+  const bar0 = $('first1'), anyDuck = () => `img/duck${1 + Math.floor(Math.random() * 5)}.jpg`; bar0.querySelector('img').src = anyDuck();
+  const ready = fetchFilm(FILM, p => { $('go').textContent = `Loading ${p}%`; bar0.style.setProperty('--p', p + '%'); });
+  Promise.all([ready, music]).then(([u]) => { opening.src = u; opening.load(); $('go').textContent = 'Start'; $('start').disabled = false; bar0.classList.remove('on'); });
   // パドック紹介。あいさつと、選ぶ画面の間に、3種類から1つを流す(どれになるかは、毎回くじ引き)
   const PADDOCK = ['paddock1', 'paddock2', 'paddock3'], CUT = 16.375, skip = $('skip'); let padSoon = null, padTell = 0, padWait = false, padOn = false;
-  function draw() { const v = PADDOCK[Math.floor(Math.random() * PADDOCK.length)]; talkOf = v; padTell = 0; race.classList.remove('bye'); race.volume = 1; padSoon = fetchFilm('v/' + v + '.mp4', p => { padTell = p; if (padWait) say(`Loading the paddock ${p}%`); }); real = false; race.onplaying = null; race.src = 'v/quiet.mp4'; race.play().catch(() => {}); } // 先に読みこんでおく
+  function draw() { const v = PADDOCK[Math.floor(Math.random() * PADDOCK.length)]; talkOf = v; padTell = 0; race.classList.remove('bye'); race.volume = 1; padSoon = fetchFilm('v/' + v + '.mp4', p => { padTell = p; if (padWait) { say(`Loading the paddock ${p}%`); load.style.setProperty('--p', p + '%'); } }); real = false; race.onplaying = null; race.src = 'v/quiet.mp4'; race.play().catch(() => {}); } // 先に読みこんでおく
   async function paddock() {
     const soon = padSoon; padSoon = null; opening.pause(); padOn = padWait = true; skip.hidden = false; tools.classList.add('on', 'show'); const me = ++turn;
-    let done = false; setTimeout(() => { if (!done && me === turn) { hint.classList.add('wait'); say(`Loading the paddock ${padTell}%`); } }, 300);
+    let done = false; setTimeout(() => { if (!done && me === turn) { hint.classList.add('wait'); say(`Loading the paddock ${padTell}%`); load.querySelector('img').src = anyDuck(); load.style.setProperty('--p', padTell + '%'); load.classList.add('on'); } }, 300);
     const u = await soon; done = true; if (me !== turn) { if (u.startsWith('blob:')) URL.revokeObjectURL(u); return; }
-    padWait = false; hint.classList.remove('wait'); say(''); if (kept) URL.revokeObjectURL(kept); kept = u.startsWith('blob:') ? u : ''; race.src = u;
+    padWait = false; hint.classList.remove('wait'); load.classList.remove('on'); say(''); if (kept) URL.revokeObjectURL(kept); kept = u.startsWith('blob:') ? u : ''; race.src = u;
     race.onplaying = () => { race.classList.add('on'); opening.classList.remove('on'); }; race.play().catch(() => { if (me === turn) leave(); });
   }
-  function padEnd() { padOn = padWait = false; skip.hidden = true; race.onplaying = null; hint.classList.remove('wait'); say(''); }
+  function padEnd() { load.classList.remove('on'); padOn = padWait = false; skip.hidden = true; race.onplaying = null; hint.classList.remove('wait'); say(''); }
   function leave() { turn++; padEnd(); if (!race.paused) hush(race); race.classList.remove('on'); hold.classList.remove('on'); tools.classList.remove('show'); opening.classList.add('on'); opening.currentTime = CUT + .02; opening.play(); }
   skip.onclick = leave;
   setInterval(() => { if (padSoon && !opening.paused && opening.currentTime > CUT - .12) paddock(); }, 30);
@@ -198,12 +201,12 @@
   function clear() { turn++; real = false; padEnd(); padSoon = null; if (!race.paused) hush(race); race.classList.remove('on'); $('end').classList.remove('on'); home.classList.remove('on'); dev.classList.remove('on'); lang.classList.add('off'); load.classList.remove('on'); hold.classList.remove('on'); $('back').hidden = true; chosen = false; opening.classList.add('on'); tools.classList.add('on'); }
   function restart() { clear(); ducks.classList.remove('on'); say(''); tools.classList.remove('show'); opening.currentTime = 0; opening.play(); setTimeout(draw, 260); }
   $('first').onclick = $('first2').onclick = restart;
-  $('start').onclick = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (sound.ctx) sound.ctx.resume(); $('start').classList.add('gone'); home.classList.remove('on'); dev.classList.remove('on'); lang.classList.add('off'); setTimeout(() => $('start').hidden = true, 700); opening.classList.add('on'); tools.classList.add('on'); opening.play(); stage.classList.add('film'); draw(); };
+  $('start').onclick = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (sound.ctx) sound.ctx.resume(); $('start').classList.add('go'); home.classList.remove('on'); dev.classList.remove('on'); lang.classList.add('off'); let n = 0; lifting = true; const lift = setInterval(() => { if (opening.currentTime < 1 && n++ < 130) return; clearInterval(lift); lifting = false; $('start').classList.add('gone'); setTimeout(() => $('start').hidden = true, 700); }, 30); opening.classList.add('on'); tools.classList.add('on'); opening.play(); stage.classList.add('film'); draw(); };
   opening.ontimeupdate = () => { if (opening.currentTime > 17.2 && !opening.paused && !chosen) pick(); };
   opening.onended = () => { opening.currentTime = LOOP; opening.play(); };
   // 映像を押すと止まり、もう一度押すと続きから
   const stage = $('stage'), hold = $('hold');
-  function toggle() { if (padWait) return; if (ducks.classList.contains('on')) { if (opening.paused) opening.play(); return; } // 選ぶ画面では止めない。真ん中の再生マークが、アヒルに重なるため
+  function toggle() { if (padWait || lifting) return; if (ducks.classList.contains('on')) { if (opening.paused) opening.play(); return; } // 選ぶ画面では止めない。真ん中の再生マークが、アヒルに重なるため
     const v = race.classList.contains('on') ? race : opening; if (!v.classList.contains('on') || v.ended || chosen && v === opening) return; if (v.paused) v.play(); else v.pause(); hold.classList.toggle('on', v.paused); tools.classList.toggle('show', v.paused || ducks.classList.contains('on')); }
   stage.addEventListener('click', e => { if (!e.target.closest('button')) toggle(); });
   document.addEventListener('keydown', e => { if (e.code === 'Space' && !(document.activeElement && document.activeElement.closest('button:not([hidden]):not(#start)'))) { e.preventDefault(); toggle(); } });
